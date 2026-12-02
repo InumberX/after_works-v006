@@ -59,6 +59,7 @@ ui/
 ├── breadcrumbs/   # パンくず
 ├── buttons/       # ボタン
 ├── cards/         # カード
+├── errors/        # 表示できないページ（404・エラー）の案内
 ├── icons/         # アイコン（SVGR）
 ├── layouts/       # レイアウトユーティリティ
 ├── lists/         # リスト・一覧
