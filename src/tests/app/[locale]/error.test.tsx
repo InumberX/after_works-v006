@@ -4,8 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ErrorPage from '~/app/[locale]/error'
 import { SITE_NAME } from '~/config/env'
 import type { Locale } from '~/consts/locale'
-import en from '~/locales/en'
-import ja from '~/locales/ja'
+import { MESSAGES } from '~/locales/messages'
 import { LocaleProvider } from '~/providers/LocaleProvider'
 
 // 本番と同じく LocaleProvider で包み、辞書は next-international のフックで引く。
@@ -18,8 +17,6 @@ vi.mock('~/locales/client', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useCurrentLocale: () => i18n.locale,
 }))
-
-const MESSAGES = { ja, en } as const
 
 describe('エラーのページ', () => {
   beforeEach(() => {

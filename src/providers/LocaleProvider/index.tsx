@@ -4,8 +4,7 @@ import { useMemo, type ContextType, type ReactNode } from 'react'
 
 import type { Locale } from '~/consts/locale'
 import { I18nClientContext } from '~/locales/client'
-import type en from '~/locales/en'
-import type ja from '~/locales/ja'
+import type { Messages } from '~/locales/messages'
 import { flattenLocale } from '~/utils/flatten-locale'
 
 type LocaleContextValue = NonNullable<ContextType<typeof I18nClientContext>>
@@ -23,7 +22,7 @@ export const LocaleProvider = ({
 }: {
   children: ReactNode
   locale: Locale
-  messages: typeof ja | typeof en
+  messages: Messages
 }) => {
   const value = useMemo<LocaleContextValue>(
     () => ({
