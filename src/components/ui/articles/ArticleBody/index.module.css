@@ -124,7 +124,10 @@
       margin-block-start: 8px;
 
       ul,
-      ol,
+      ol {
+        margin-block-start: 8px;
+      }
+
       > p:first-child {
         margin-block-start: 0;
       }
