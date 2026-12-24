@@ -50,7 +50,7 @@
     h5 {
       font-family: var(--font-family-serif);
       font-weight: var(--font-weight-bold);
-      margin-block-start: 24px;
+      margin-block-start: 32px;
 
       @mixin getFontSize 16;
     }
@@ -58,13 +58,26 @@
     h6 {
       font-family: var(--font-family-serif);
       font-weight: var(--font-weight-bold);
-      margin-block-start: 16px;
+      margin-block-start: 32px;
 
       @mixin getFontSize 16;
     }
 
+    /* 見出しの直後は、見出しとのつながりが分かるように狭くする */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      + :not(h1, h2, h3, h4, h5, h6, figure),
+      + figure > * {
+        margin-block-start: 16px;
+      }
+    }
+
     p {
-      margin-block-start: 16px;
+      margin-block-start: 24px;
     }
 
     i {
@@ -82,7 +95,7 @@
 
     ul {
       list-style: disc;
-      margin-block-start: 16px;
+      margin-block-start: 24px;
       padding-inline-start: 24px;
 
       li {
@@ -94,7 +107,7 @@
 
     ol {
       list-style: decimal;
-      margin-block-start: 16px;
+      margin-block-start: 24px;
       padding-inline-start: 24px;
 
       li {
@@ -118,7 +131,7 @@
       border: 1px solid var(--color-palette-silver-chalice);
       display: block;
       font-weight: var(--font-weight-regular);
-      margin-block: 16px 0;
+      margin-block: 24px 0;
       margin-inline: 0;
       padding-block: 16px;
       padding-inline: 16px;
@@ -137,7 +150,7 @@
       border-inline-start: 8px solid var(--color-palette-silver-chalice);
       display: block;
       font-weight: var(--font-weight-regular);
-      margin-block: 16px 0;
+      margin-block: 24px 0;
       margin-inline: 0;
       padding-block: 16px;
       padding-inline: 16px;
@@ -153,7 +166,7 @@
 
     img {
       block-size: auto;
-      margin-block-start: 16px;
+      margin-block-start: 24px;
     }
 
     table {
@@ -162,7 +175,7 @@
       border-collapse: separate;
       border-radius: 8px;
       inline-size: 100%;
-      margin-block-start: 16px;
+      margin-block-start: 24px;
       overflow: hidden;
 
       tr + tr,
@@ -192,7 +205,7 @@
     hr {
       border: none;
       border-block-start: 1px solid var(--color-palette-silver-chalice);
-      margin-block-start: 16px;
+      margin-block-start: 24px;
     }
   }
 }
