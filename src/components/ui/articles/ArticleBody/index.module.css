@@ -157,15 +157,20 @@
       @mixin getFontSize 14;
 
       p {
-        margin-block-start: 0;
+        margin-block-start: 16px;
 
         @mixin getFontSize 14;
+      }
+
+      > :first-child {
+        margin-block-start: 0;
       }
     }
 
     figure {
       margin-block-start: 24px;
 
+      iframe,
       img,
       table {
         margin-block-start: 0;
@@ -174,6 +179,10 @@
 
     img {
       block-size: auto;
+      margin-block-start: 24px;
+    }
+
+    iframe {
       margin-block-start: 24px;
     }
 
@@ -214,6 +223,15 @@
       border: none;
       border-block-start: 1px solid var(--color-palette-silver-chalice);
       margin-block-start: 24px;
+    }
+
+    /* :first-child は手前の文字を無視するので、文字の直後に来うる画像やコードは対象にしない */
+    li,
+    th,
+    td {
+      > :is(p, ul, ol):first-child {
+        margin-block-start: 0;
+      }
     }
   }
 }
