@@ -50,7 +50,7 @@
     h5 {
       font-family: var(--font-family-serif);
       font-weight: var(--font-weight-bold);
-      margin-block-start: 24px;
+      margin-block-start: 32px;
 
       @mixin getFontSize 16;
     }
@@ -58,13 +58,29 @@
     h6 {
       font-family: var(--font-family-serif);
       font-weight: var(--font-weight-bold);
-      margin-block-start: 16px;
+      margin-block-start: 32px;
 
       @mixin getFontSize 16;
     }
 
+    /* 見出しの直後は、見出しとのつながりが分かるように狭くする */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      + :not(h1, h2, h3, h4, h5, h6) {
+        margin-block-start: 16px;
+      }
+    }
+
     p {
-      margin-block-start: 16px;
+      margin-block-start: 24px;
+
+      img {
+        margin-block-start: 0;
+      }
     }
 
     i {
@@ -82,7 +98,7 @@
 
     ul {
       list-style: disc;
-      margin-block-start: 16px;
+      margin-block-start: 24px;
       padding-inline-start: 24px;
 
       li {
@@ -94,7 +110,7 @@
 
     ol {
       list-style: decimal;
-      margin-block-start: 16px;
+      margin-block-start: 24px;
       padding-inline-start: 24px;
 
       li {
@@ -106,6 +122,12 @@
 
     li {
       margin-block-start: 8px;
+
+      ul,
+      ol,
+      > p:first-child {
+        margin-block-start: 0;
+      }
     }
 
     pre {
@@ -113,7 +135,7 @@
       border: 1px solid var(--color-palette-silver-chalice);
       display: block;
       font-weight: var(--font-weight-regular);
-      margin-block: 16px 0;
+      margin-block: 24px 0;
       margin-inline: 0;
       padding-block: 16px;
       padding-inline: 16px;
@@ -132,7 +154,7 @@
       border-inline-start: 8px solid var(--color-palette-silver-chalice);
       display: block;
       font-weight: var(--font-weight-regular);
-      margin-block: 16px 0;
+      margin-block: 24px 0;
       margin-inline: 0;
       padding-block: 16px;
       padding-inline: 16px;
@@ -140,15 +162,33 @@
       @mixin getFontSize 14;
 
       p {
-        margin-block-start: 0;
+        margin-block-start: 16px;
 
         @mixin getFontSize 14;
+      }
+
+      > :first-child {
+        margin-block-start: 0;
+      }
+    }
+
+    figure {
+      margin-block-start: 24px;
+
+      iframe,
+      img,
+      table {
+        margin-block-start: 0;
       }
     }
 
     img {
       block-size: auto;
-      margin-block-start: 16px;
+      margin-block-start: 24px;
+    }
+
+    iframe {
+      margin-block-start: 24px;
     }
 
     table {
@@ -157,7 +197,7 @@
       border-collapse: separate;
       border-radius: 8px;
       inline-size: 100%;
-      margin-block-start: 16px;
+      margin-block-start: 24px;
       overflow: hidden;
 
       tr + tr,
@@ -187,7 +227,15 @@
     hr {
       border: none;
       border-block-start: 1px solid var(--color-palette-silver-chalice);
-      margin-block-start: 16px;
+      margin-block-start: 24px;
+    }
+
+    /* :first-child は手前の文字を無視するので、文字の直後に来うる画像やコードは対象にしない */
+    th,
+    td {
+      > :is(p, ul, ol):first-child {
+        margin-block-start: 0;
+      }
     }
   }
 }
