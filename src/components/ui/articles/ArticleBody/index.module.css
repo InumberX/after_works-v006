@@ -77,6 +77,10 @@
 
     p {
       margin-block-start: 24px;
+
+      img {
+        margin-block-start: 0;
+      }
     }
 
     i {
@@ -120,7 +124,8 @@
       margin-block-start: 8px;
 
       ul,
-      ol {
+      ol,
+      > p:first-child {
         margin-block-start: 0;
       }
     }
@@ -226,7 +231,6 @@
     }
 
     /* :first-child は手前の文字を無視するので、文字の直後に来うる画像やコードは対象にしない */
-    li,
     th,
     td {
       > :is(p, ul, ol):first-child {
