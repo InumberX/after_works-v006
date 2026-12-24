@@ -70,8 +70,7 @@
     h4,
     h5,
     h6 {
-      + :not(h1, h2, h3, h4, h5, h6, figure),
-      + figure > * {
+      + :not(h1, h2, h3, h4, h5, h6) {
         margin-block-start: 16px;
       }
     }
@@ -161,6 +160,15 @@
         margin-block-start: 0;
 
         @mixin getFontSize 14;
+      }
+    }
+
+    figure {
+      margin-block-start: 24px;
+
+      img,
+      table {
+        margin-block-start: 0;
       }
     }
 
