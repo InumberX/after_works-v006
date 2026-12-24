@@ -157,6 +157,12 @@
       inline-size: 100%;
       margin-block-start: 16px;
 
+      thead {
+        > tr {
+          border-block-end: 1px solid var(--color-palette-silver-chalice);
+        }
+      }
+
       tbody {
         > tr {
           border-block-end: 1px solid var(--color-palette-silver-chalice);
@@ -164,18 +170,29 @@
           &:last-of-type {
             border-block-end: none;
           }
-
-          > td {
-            border-inline-end: 1px solid var(--color-palette-silver-chalice);
-            padding-block: 4px;
-            padding-inline: 4px;
-
-            &:last-of-type {
-              border-inline-end: none;
-            }
-          }
         }
       }
+
+      th,
+      td {
+        border-inline-end: 1px solid var(--color-palette-silver-chalice);
+        padding-block: 4px;
+        padding-inline: 4px;
+
+        &:last-child {
+          border-inline-end: none;
+        }
+      }
+
+      th {
+        background-color: var(--color-palette-black);
+      }
+    }
+
+    hr {
+      border: none;
+      border-block-start: 1px solid var(--color-palette-silver-chalice);
+      margin-block-start: 16px;
     }
   }
 }
