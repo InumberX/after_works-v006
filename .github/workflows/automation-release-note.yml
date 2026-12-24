@@ -88,8 +88,8 @@ jobs:
                 pr_number=${BASH_REMATCH[1]}
                 logins=${BASH_REMATCH[2]}
                 if title=$(gh api "repos/$REPO/pulls/$pr_number" --jq '.title' < /dev/null 2> api-err.txt); then
-                  # Markdown の記号を文字のまま出し、@ が他人へのメンションにならないようにする
-                  title=$(printf '%s' "$title" | sed -e 's/[][\\`*_<>~|&]/\\&/g' -e 's/@/@<!-- -->/g')
+                  # タイトルの中の Markdown の記号を文字のまま出す
+                  title=$(printf '%s' "$title" | sed 's/[][\\`*_<>~|&]/\\&/g')
                   line="- #$pr_number $title$logins"
                 else
                   grep -q '(HTTP 404)' api-err.txt || { cat api-err.txt >&2; exit 1; }
