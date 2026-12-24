@@ -5,13 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useAtom } from 'jotai'
 import Image from 'next/image'
 import Link from 'next/link'
-import {
-  useState,
-  useMemo,
-  useEffect,
-  useCallback,
-  type MouseEvent,
-} from 'react'
+import { useState, useMemo, useCallback, type MouseEvent } from 'react'
 
 import styles from './index.module.css'
 
@@ -162,14 +156,18 @@ export const LayoutHeader = () => {
     return false
   }, [isBreakpointMd, isBreakpointLg, isBreakpointXl, isBreakpointXxl])
 
-  useEffect(() => {
+  // メニューを開いたまま画面幅が広がったら閉じる
+  const [prevIsShowSmallMenu, setPrevIsShowSmallMenu] =
+    useState(isShowSmallMenu)
+
+  if (isShowSmallMenu !== prevIsShowSmallMenu) {
+    setPrevIsShowSmallMenu(isShowSmallMenu)
+
     if (isShowSmallMenu) {
       hideMenu()
       hideLocalesMenu()
     }
-    // hideMenu and hideLocalesMenu are stable callbacks from useCallback and don't need to trigger re-renders
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [isShowSmallMenu])
+  }
 
   return (
     <header className={styles.LayoutHeader}>
