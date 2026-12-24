@@ -85,10 +85,6 @@
       margin-block-start: 16px;
       padding-inline-start: 24px;
 
-      ul {
-        margin-block-start: 0;
-      }
-
       li {
         &:first-of-type {
           margin-block-start: 0;
@@ -110,6 +106,11 @@
 
     li {
       margin-block-start: 8px;
+
+      ul,
+      ol {
+        margin-block-start: 0;
+      }
     }
 
     pre {
