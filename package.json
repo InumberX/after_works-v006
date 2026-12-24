@@ -54,7 +54,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "^6.2.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "autoprefixer": "^10.6.2",
     "jsdom": "^31.3.0",
     "oxfmt": "^0.75.0",
@@ -70,9 +70,9 @@
     "stylelint-order": "^8.1.2",
     "stylelint-scss": "^7.4.0",
     "typescript": "7.0.2",
-    "vite": "^8.3.5",
+    "vite": "^8.4.5",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^5.0.5",
+    "vitest": "^5.1.2",
     "wrangler": "^4.156.1"
   },
   "engines": {
