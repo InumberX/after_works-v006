@@ -54,7 +54,8 @@ npm run upgrade         # Upgrade all packages (use with caution)
 - Locale files: `src/locales/ja.ts` and `src/locales/en.ts`
 - Middleware handles locale resolution at `src/middleware.ts` (exports `middleware` function and route `config`). NOTE: kept on the deprecated `middleware.ts` (Edge runtime) convention rather than Next.js 16's `proxy.ts` because the OpenNext Cloudflare adapter does not support Node.js middleware (Next 16 Proxy is Node-only).
 - URL structure: `/` (Japanese), `/en` (English) with rewriteDefault strategy
-- **Client components**: Use hooks from `src/locales/client.ts` (`useI18n`, `useScopedI18n`, `useCurrentLocale`, `useChangeLocale`)
+- **Client components**: Use `useI18n`, `useScopedI18n` and `useCurrentLocale` from `src/locales/client.ts`, and `useChangeLocale` from `src/hooks/use-change-locale.ts` (next-international's own `useChangeLocale` is not used)
+- **Provider**: `src/providers/LocaleProvider` passes the current locale's messages, loaded on the server, into next-international's `I18nClientContext`. Do not go back to next-international's `I18nProviderClient`: it wraps every page in `<Suspense>`, so a page that calls `notFound()` answers 200 instead of 404 (#284)
 - **Server components**: Use functions from `src/locales/server.ts` (`getI18n`, `getScopedI18n`, `getCurrentLocale`, `getStaticParams`)
 
 ### State Management
@@ -129,6 +130,7 @@ Components follow a barrel export pattern with index files. UI components are ca
 - `breadcrumbs/` - Navigation breadcrumbs
 - `buttons/` - Button components
 - `cards/` - Card components
+- `errors/` - Messages for pages that cannot be shown (404, errors)
 - `icons/` - Icon components (uses SVGR)
 - `layouts/` - Layout utilities
 - `lists/` - List/collection components

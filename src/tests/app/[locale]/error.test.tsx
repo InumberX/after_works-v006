@@ -3,33 +3,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ErrorPage from '~/app/[locale]/error'
 import { SITE_NAME } from '~/config/env'
+import type { Locale } from '~/consts/locale'
+import { MESSAGES } from '~/locales/messages'
+import { LocaleProvider } from '~/providers/LocaleProvider'
 
-// next-international の I18nProviderClient は描画のたびに辞書の読み込みを
-// やり直すため、テストでは表示されない。辞書をそのまま引くフックに差し替える
-const i18n = vi.hoisted(() => ({ locale: 'ja' as 'ja' | 'en' }))
+// 本番と同じく LocaleProvider で包み、辞書は next-international のフックで引く。
+// useCurrentLocale だけは Context ではなく URL のパラメータ（next/navigation の
+// useParams）を読むので、言語を返す実装に差し替える。next-international は
+// CommonJS として読み込まれ、その中の next/navigation は vi.mock で差し替わらない
+const i18n = vi.hoisted(() => ({ locale: 'ja' as Locale }))
 
-vi.mock('~/locales/client', async () => {
-  const { default: ja } = await import('~/locales/ja')
-  const { default: en } = await import('~/locales/en')
-  const dictionaries = { ja, en }
-
-  const lookup = (value: unknown, path: string): unknown =>
-    path
-      .split('.')
-      .reduce<unknown>(
-        (current, key) =>
-          (current as Record<string, unknown> | undefined)?.[key],
-        value,
-      )
-
-  return {
-    useCurrentLocale: () => i18n.locale,
-    useScopedI18n:
-      (scope: string) =>
-      (key: string): string =>
-        String(lookup(dictionaries[i18n.locale], `${scope}.${key}`)),
-  }
-})
+vi.mock('~/locales/client', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useCurrentLocale: () => i18n.locale,
+}))
 
 describe('エラーのページ', () => {
   beforeEach(() => {
@@ -69,7 +56,11 @@ describe('エラーのページ', () => {
     (locale, pageTitle, text, buttonText, homeUrl) => {
       i18n.locale = locale
 
-      render(<ErrorPage />)
+      render(
+        <LocaleProvider locale={locale} messages={MESSAGES[locale]}>
+          <ErrorPage />
+        </LocaleProvider>,
+      )
 
       expect(
         screen.getByRole('heading', { name: new RegExp(pageTitle) }),
