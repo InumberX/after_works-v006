@@ -8,7 +8,7 @@ on:
 
 permissions:
   contents: write
-  # リリースノートの本文を、マージ元のリリース PR から読むため
+  # リリースノートの本文をマージ元のリリース PR から、タイトルを各 PR から読むため
   pull-requests: read
 
 # タグはコミットごとに 1 本作る非冪等な処理なので、group にコミットを含める。
@@ -56,7 +56,7 @@ jobs:
 
           today="v$(date +'%Y.%m.%d')"
 
-          # リリースノートは、この push を生んだリリース PR の本文をそのまま使う。
+          # リリースノートは、この push を生んだリリース PR の本文に、各 PR のタイトルを足して作る。
           # 手書きの概要も残したいので本文全体を使い、マーカー行だけを取り除く。
           # PR はマージ後の main のコミット (merge_commit_sha) で引く。commits/{sha}/pulls は
           # デフォルトブランチ (develop) に無いコミットだと open の PR しか返さず、
@@ -77,7 +77,9 @@ jobs:
             # PR 番号の後ろにタイトルを入れる。リリース PR の本文では GitHub が
             # リスト内の #123 をタイトル付きで表示するが、リリースノートでは番号のままになるため。
             # 書き換えるのは Release PR ワークフローが作る「- #123 @login ...」の形の行だけ。
-            # タイトルを取得できない番号（Issue や存在しない番号など）は、番号だけの行のまま残す。
+            # PR ではない番号（Issue や存在しない番号。404）は、番号だけの行のまま残す。
+            # 404 以外の失敗（レート制限・一時障害など）は握りつぶさず job を止める。
+            # この時点ではリリースを作っていないので、再実行すればやり直せる。
             generated_line='^- #([0-9]+)(( @[^[:space:]]+)*)$'
             while IFS= read -r line || [ -n "$line" ]; do
               # Web UI で編集した本文は改行が CRLF になる
@@ -85,12 +87,13 @@ jobs:
               if [[ "$line" =~ $generated_line ]]; then
                 pr_number=${BASH_REMATCH[1]}
                 logins=${BASH_REMATCH[2]}
-                if title=$(gh api "repos/$REPO/pulls/$pr_number" --jq '.title' < /dev/null); then
+                if title=$(gh api "repos/$REPO/pulls/$pr_number" --jq '.title' < /dev/null 2> api-err.txt); then
                   # Markdown の記号を文字のまま出し、@ が他人へのメンションにならないようにする
                   title=$(printf '%s' "$title" | sed -e 's/[][\\`*_<>~|&]/\\&/g' -e 's/@/@<!-- -->/g')
                   line="- #$pr_number $title$logins"
                 else
-                  echo "#$pr_number のタイトルを取得できませんでした" >&2
+                  grep -q '(HTTP 404)' api-err.txt || { cat api-err.txt >&2; exit 1; }
+                  echo "#$pr_number は PR ではないため、番号だけを載せます" >&2
                 fi
               fi
               printf '%s\n' "$line"
