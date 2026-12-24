@@ -28,7 +28,7 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@inumberx/cloudflare-workers-basic-auth": "^1.0.1",
+    "@inumberx/cloudflare-workers-basic-auth": "^1.0.2",
     "@opennextjs/cloudflare": "^1.21.2",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
