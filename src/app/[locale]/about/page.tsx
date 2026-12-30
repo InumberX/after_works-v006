@@ -14,6 +14,7 @@ import { AppHead } from '~/components/common/AppHead'
 import { routes } from '~/config/routes'
 import { getScopedI18n, getCurrentLocale } from '~/locales/server'
 import type { NextPageProps } from '~/types/next'
+import { toLanguageUrls } from '~/utils/to-language-urls'
 import { toTagName } from '~/utils/to-tag-name'
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -29,6 +30,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
       isFullPath: true,
       locale,
     }),
+    languages: toLanguageUrls(routes.about),
   })
 }
 

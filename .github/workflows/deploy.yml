@@ -35,6 +35,8 @@ jobs:
       NEXT_PUBLIC_SITE_NAME: ${{ vars.NEXT_PUBLIC_SITE_NAME }}
       NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
       NEXT_PUBLIC_GOOGLE_ANALYTICS_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID }}
+      # Keeps every deploy but production out of search engines.
+      NEXT_PUBLIC_NO_INDEX: ${{ github.ref_name != 'main' }}
       NEXT_PUBLIC_STATIC_IMAGE_DIR: ${{ vars.NEXT_PUBLIC_STATIC_IMAGE_DIR }}
     steps:
       - uses: actions/checkout@v7

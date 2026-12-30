@@ -13,8 +13,12 @@ export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   'https://afterworks.g.kuroco.app/rcms-api/6'
 
+// 既定値は置かない。IDを渡したビルドだけが計測タグを出す
 export const GOOGLE_ANALYTICS_ID =
-  process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID || 'G-XVVDZTWTWS'
+  process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID || ''
+
+// 検索エンジンに載せないサイト（ステージング）なら true。本番だけは設定しない
+export const NO_INDEX = process.env.NEXT_PUBLIC_NO_INDEX === 'true'
 
 export const CACHE_BUSTER =
   process.env.NEXT_PUBLIC_CACHE_BUSTER || `ver=${new Date().toISOString()}`

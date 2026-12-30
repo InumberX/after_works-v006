@@ -5,6 +5,7 @@ import { Index } from './_components'
 import { AppHead } from '~/components/common/AppHead'
 import { routes } from '~/config/routes'
 import { getScopedI18n, getCurrentLocale } from '~/locales/server'
+import { toLanguageUrls } from '~/utils/to-language-urls'
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const [locale, scopedT] = await Promise.all([
@@ -19,6 +20,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
       isFullPath: true,
       locale,
     }),
+    languages: toLanguageUrls(routes.contact),
   })
 }
 

@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 
-import { SITE_URL, SITE_NAME } from '~/config/env'
+import { NO_INDEX, SITE_URL, SITE_NAME } from '~/config/env'
 import { getCurrentLocale } from '~/locales/server'
+import type { LanguageUrls } from '~/utils/to-language-urls'
 
 type Props = {
   title?: string
@@ -9,6 +10,8 @@ type Props = {
   ogImage?: string
   ogType?: 'website' | 'article'
   canonical?: string
+  /** 日本語版と英語版の URL（hreflang）。片方の言語にしかないページでは渡さない */
+  languages?: LanguageUrls
   robots?: 'noindex' | 'nofollow' | 'noindex, nofollow'
   prev?: string
   next?: string
@@ -26,6 +29,7 @@ export const AppHead = async ({
   ogImage,
   ogType,
   canonical,
+  languages,
   robots,
   prev,
   next,
@@ -34,9 +38,10 @@ export const AppHead = async ({
   const titleText = title
     ? `${title} | ${siteName}`
     : `${siteName} - NiNE's Portfolio Site`
-  const descriptionText = description ?? baseDescriptions[locale]
-  const ogImageUrl = ogImage ?? `${SITE_URL}/assets/img/img-ogp.png`
+  const descriptionText = description || baseDescriptions[locale]
+  const ogImageUrl = ogImage || `${SITE_URL}/assets/img/img-ogp.png`
   const canonicalUrl = canonical ?? SITE_URL
+  const robotsText = NO_INDEX ? 'noindex, nofollow' : robots
 
   const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
@@ -69,8 +74,9 @@ export const AppHead = async ({
     },
     alternates: {
       canonical: canonicalUrl,
+      ...(languages && { languages }),
     },
-    ...(robots && { robots }),
+    ...(robotsText && { robots: robotsText }),
     ...(prev && { prev }),
     ...(next && { next }),
   }
