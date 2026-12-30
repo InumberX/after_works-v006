@@ -1,5 +1,5 @@
-import { cleanup, render } from '@testing-library/react'
-import { StrictMode } from 'react'
+import { act, cleanup, render } from '@testing-library/react'
+import { StrictMode, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 const navigation = vi.hoisted(() => ({ pathname: '/', search: '' }))
@@ -10,8 +10,8 @@ vi.mock('next/navigation', () => ({
 }))
 
 vi.mock('next/script', () => ({
-  default: ({ id, src }: { id?: string; src?: string }) => (
-    <span data-testid='script' data-id={id} data-src={src} />
+  default: ({ id, children }: { id?: string; children?: ReactNode }) => (
+    <span data-testid={id ?? 'gtag-loader'}>{children}</span>
   ),
 }))
 
@@ -30,27 +30,57 @@ const loadGoogleAnalytics = async (id: string) => {
 const navigate = (pathname: string, search = '') => {
   navigation.pathname = pathname
   navigation.search = search
+  window.history.pushState(
+    null,
+    '',
+    search ? `${pathname}?${search}` : pathname,
+  )
 }
+
+const toPageview = (path: string) => [
+  'config',
+  TEST_ID,
+  { page_path: path, page_location: `${window.location.origin}${path}` },
+]
 
 describe('GoogleAnalytics', () => {
   beforeEach(() => {
     navigate('/')
+    document.title = 'タイトル'
     vi.stubGlobal('gtag', gtag)
   })
 
   afterEach(() => {
     cleanup()
     gtag.mockClear()
+    vi.useRealTimers()
     vi.unstubAllGlobals()
     vi.unstubAllEnvs()
   })
 
   test('最初のページでは、初期化スクリプトに任せて送信しない', async () => {
     const GoogleAnalytics = await loadGoogleAnalytics(TEST_ID)
-    const { getAllByTestId } = render(<GoogleAnalytics />)
+    const { getByTestId } = render(<GoogleAnalytics />)
 
-    expect(getAllByTestId('script')).toHaveLength(2)
+    expect(getByTestId('gtag-loader')).toBeInTheDocument()
     expect(gtag).not.toHaveBeenCalled()
+  })
+
+  test('初期化スクリプトが、最初のページをクエリ付きで1回だけ送信する', async () => {
+    navigate('/blogs', 'foo=1')
+    vi.stubGlobal('dataLayer', [])
+    const GoogleAnalytics = await loadGoogleAnalytics(TEST_ID)
+    const { getByTestId } = render(<GoogleAnalytics />)
+
+    new Function(getByTestId('gtag-init').textContent)()
+
+    const { dataLayer } = window as unknown as { dataLayer: IArguments[] }
+    const configs = dataLayer
+      .map((args) => Array.from(args))
+      .filter(([command]) => command === 'config')
+    expect(configs).toEqual([
+      ['config', TEST_ID, { page_path: '/blogs?foo=1' }],
+    ])
   })
 
   test('StrictModeでeffectが2回走っても、最初のページを送信しない', async () => {
@@ -70,22 +100,64 @@ describe('GoogleAnalytics', () => {
     navigate('/')
     rerender(<GoogleAnalytics />)
 
-    expect(gtag.mock.calls).toEqual([
-      ['config', TEST_ID, { page_path: '/blogs' }],
-      ['config', TEST_ID, { page_path: '/' }],
-    ])
+    expect(gtag.mock.calls).toEqual([toPageview('/blogs'), toPageview('/')])
   })
 
-  test('クエリは「?」を付けて送信する', async () => {
+  test('クエリは「?」を付け、URLの表記のまま送信する', async () => {
     const GoogleAnalytics = await loadGoogleAnalytics(TEST_ID)
     const { rerender } = render(<GoogleAnalytics />)
 
-    navigate('/blogs', 'foo=1')
+    navigate('/blogs', 'q=a%20b')
+    rerender(<GoogleAnalytics />)
+
+    expect(gtag.mock.calls).toEqual([toPageview('/blogs?q=a%20b')])
+  })
+
+  test('タイトルが空のときは、入ってから1回だけ送信する', async () => {
+    const GoogleAnalytics = await loadGoogleAnalytics(TEST_ID)
+    const { rerender } = render(<GoogleAnalytics />)
+
+    document.title = ''
+    navigate('/blogs', 'page=2')
+    rerender(<GoogleAnalytics />)
+    expect(gtag).not.toHaveBeenCalled()
+
+    await act(async () => {
+      document.title = 'ブログ'
+    })
+    await vi.waitFor(() => expect(gtag).toHaveBeenCalled())
+
+    expect(gtag.mock.calls).toEqual([toPageview('/blogs?page=2')])
+  })
+
+  test('タイトルを待つ間に次のページへ移ったら、前のページを先に送信する', async () => {
+    const GoogleAnalytics = await loadGoogleAnalytics(TEST_ID)
+    const { rerender } = render(<GoogleAnalytics />)
+
+    document.title = ''
+    navigate('/blogs', 'page=2')
+    rerender(<GoogleAnalytics />)
+    document.title = '実績'
+    navigate('/works')
     rerender(<GoogleAnalytics />)
 
     expect(gtag.mock.calls).toEqual([
-      ['config', TEST_ID, { page_path: '/blogs?foo=1' }],
+      toPageview('/blogs?page=2'),
+      toPageview('/works'),
     ])
+  })
+
+  test('タイトルが入らないままなら、待つのをやめて送信する', async () => {
+    const GoogleAnalytics = await loadGoogleAnalytics(TEST_ID)
+    const { rerender } = render(<GoogleAnalytics />)
+
+    vi.useFakeTimers()
+    document.title = ''
+    navigate('/blogs', 'page=2')
+    rerender(<GoogleAnalytics />)
+    vi.runAllTimers()
+
+    expect(gtag.mock.calls).toEqual([toPageview('/blogs?page=2')])
   })
 
   test('測定IDが無ければ、タグを出さず送信もしない', async () => {

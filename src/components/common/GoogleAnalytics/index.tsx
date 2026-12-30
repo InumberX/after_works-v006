@@ -11,10 +11,12 @@ export const GoogleAnalytics = () => {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const query = searchParams.toString()
-  const path = query ? `${pathname}?${query}` : pathname
   const lastPathRef = useRef<string | null>(null)
 
   useEffect(() => {
+    // 初期化スクリプトと同じ取り方にして、同じURLの表記が分かれないようにする
+    const path = window.location.pathname + window.location.search
+
     if (!isActiveGA || lastPathRef.current === path) {
       return
     }
@@ -27,8 +29,8 @@ export const GoogleAnalytics = () => {
       return
     }
 
-    pageview(path)
-  }, [path])
+    return pageview(path)
+  }, [pathname, query])
 
   if (!isActiveGA) {
     return null

@@ -115,7 +115,7 @@ The app uses a nested provider pattern in `src/providers/AppProvider/index.tsx`:
 ### Key Features
 
 - **Google Analytics** and **Google AdSense** integration
-  - `GoogleAnalytics` (`src/components/common/GoogleAnalytics`) sends one page view per page: the inline `gtag-init` script sends the first, and the effect only the navigations after it. `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` has no default, so a build without it renders no tag
+  - `GoogleAnalytics` (`src/components/common/GoogleAnalytics`) sends one page view per URL, query included (`?page=2` is its own view): the inline `gtag-init` script sends the first, and the effect only the navigations after it. `pageview()` waits for `document.title`, which Next.js leaves empty for a moment when only the query changes. `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` has no default, so a build without it renders no tag
 - **Framer Motion** for animations
 - **React Hook Form + Zod** for form validation
 - **keen-slider** for carousels/sliders
