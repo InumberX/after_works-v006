@@ -115,6 +115,7 @@ The app uses a nested provider pattern in `src/providers/AppProvider/index.tsx`:
 ### Key Features
 
 - **Google Analytics** and **Google AdSense** integration
+  - `GoogleAnalytics` (`src/components/common/GoogleAnalytics`) sends one page view per page: the inline `gtag-init` script sends the first, and the effect only the navigations after it. `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` has no default, so a build without it renders no tag
 - **Framer Motion** for animations
 - **React Hook Form + Zod** for form validation
 - **keen-slider** for carousels/sliders
