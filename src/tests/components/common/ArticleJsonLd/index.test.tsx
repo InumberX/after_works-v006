@@ -36,6 +36,15 @@ describe('ArticleJsonLd', () => {
     })
   })
 
+  it('Date を渡しても、公開日を ISO 8601 で出す', () => {
+    const publishedAt = new Date('2026-12-24T00:00:00+09:00')
+    const jsonLd = JSON.parse(
+      renderScript(<ArticleJsonLd {...props} publishedAt={publishedAt} />),
+    )
+
+    expect(jsonLd.datePublished).toBe('2026-12-23T15:00:00.000Z')
+  })
+
   it('画像がなければ image を出さない', () => {
     expect(
       JSON.parse(renderScript(<ArticleJsonLd {...props} />)),

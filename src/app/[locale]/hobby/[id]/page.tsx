@@ -21,6 +21,7 @@ import { getOtherLocale } from '~/consts/locale'
 import { getScopedI18n, getCurrentLocale } from '~/locales/server'
 import type { NextPageProps } from '~/types/next'
 import { parsePositiveInteger } from '~/utils/parse-positive-integer'
+import { toArticleDescription } from '~/utils/to-article-description'
 import { toLanguageUrls } from '~/utils/to-language-urls'
 import { toTagName } from '~/utils/to-tag-name'
 
@@ -69,11 +70,7 @@ export const generateMetadata = async ({
 
   return AppHead({
     title: `${title} - ${scopedT('title')}`,
-    description:
-      responseHobbyDetailInfo.description ||
-      scopedT('description', {
-        title,
-      }),
+    description: toArticleDescription(responseHobbyDetailInfo, scopedT),
     canonical: routes.hobbyDetail.url({
       isFullPath: true,
       locale,
@@ -299,12 +296,7 @@ const HobbyDetailPage = async ({ params }: NextPageProps) => {
           id: String(id),
         })}
         title={responseHobbyDetailInfo.subject}
-        description={
-          responseHobbyDetailInfo.description ||
-          scopedT('description', {
-            title: responseHobbyDetailInfo.subject,
-          })
-        }
+        description={toArticleDescription(responseHobbyDetailInfo, scopedT)}
         image={responseHobbyDetailInfo.main_visual?.url}
         publishedAt={responseHobbyDetailInfo.ymd}
         updatedAt={responseHobbyDetailInfo.update_ymdhi}

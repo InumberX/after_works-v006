@@ -37,7 +37,10 @@ export const ArticleJsonLd = ({
     description,
     ...(image && { image }),
     // CMS の公開日は日付だけなので、日本時間の 0 時として出す
-    datePublished: `${publishedAt}T00:00:00+09:00`,
+    datePublished:
+      typeof publishedAt === 'string'
+        ? `${publishedAt}T00:00:00+09:00`
+        : publishedAt,
     dateModified: updatedAt,
     inLanguage: locale,
     author: {

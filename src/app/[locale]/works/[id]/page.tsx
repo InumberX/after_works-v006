@@ -21,6 +21,7 @@ import { getOtherLocale } from '~/consts/locale'
 import { getScopedI18n, getCurrentLocale } from '~/locales/server'
 import type { NextPageProps } from '~/types/next'
 import { parsePositiveInteger } from '~/utils/parse-positive-integer'
+import { toArticleDescription } from '~/utils/to-article-description'
 import { toLanguageUrls } from '~/utils/to-language-urls'
 import { toTagName } from '~/utils/to-tag-name'
 
@@ -69,11 +70,7 @@ export const generateMetadata = async ({
 
   return AppHead({
     title: `${title} - ${scopedT('title')}`,
-    description:
-      responseWorksDetailInfo.description ||
-      scopedT('description', {
-        title,
-      }),
+    description: toArticleDescription(responseWorksDetailInfo, scopedT),
     canonical: routes.worksDetail.url({
       isFullPath: true,
       locale,
@@ -299,12 +296,7 @@ const WorksDetailPage = async ({ params }: NextPageProps) => {
           id: String(id),
         })}
         title={responseWorksDetailInfo.subject}
-        description={
-          responseWorksDetailInfo.description ||
-          scopedT('description', {
-            title: responseWorksDetailInfo.subject,
-          })
-        }
+        description={toArticleDescription(responseWorksDetailInfo, scopedT)}
         image={responseWorksDetailInfo.main_visual?.url}
         publishedAt={responseWorksDetailInfo.ymd}
         updatedAt={responseWorksDetailInfo.update_ymdhi}
