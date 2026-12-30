@@ -17,6 +17,9 @@ export const API_URL =
 export const GOOGLE_ANALYTICS_ID =
   process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID || ''
 
+// 検索エンジンに載せないサイト（ステージング）なら true。本番だけは設定しない
+export const NO_INDEX = process.env.NEXT_PUBLIC_NO_INDEX === 'true'
+
 export const CACHE_BUSTER =
   process.env.NEXT_PUBLIC_CACHE_BUSTER || `ver=${new Date().toISOString()}`
 

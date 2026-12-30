@@ -23,7 +23,7 @@
     "cf-build": "opennextjs-cloudflare build",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "deploy:staging": "opennextjs-cloudflare build && wrangler deploy --env development",
+    "deploy:staging": "NEXT_PUBLIC_NO_INDEX=true opennextjs-cloudflare build && wrangler deploy --env development",
     "deploy:production": "opennextjs-cloudflare build && wrangler deploy --env production",
     "cf-typegen": "wrangler types"
   },

@@ -12,14 +12,17 @@ import { getTagOther } from '~/apis/fetch/tag-other'
 import { getTagPosition } from '~/apis/fetch/tag-position'
 import { getTagProgram } from '~/apis/fetch/tag-program'
 import { AppHead } from '~/components/common/AppHead'
+import { ArticleJsonLd } from '~/components/common/ArticleJsonLd'
 import type { BaseArticleInfo } from '~/components/ui/articles/BaseArticle'
 import type { LatestArticleCardProps } from '~/components/ui/cards/LatestArticleCard'
 import type { BaseTagProps } from '~/components/ui/tags/BaseTag'
 import { routes } from '~/config/routes'
 import { API_ERROR_CODE } from '~/consts/api'
+import { getOtherLocale } from '~/consts/locale'
 import { getScopedI18n, getCurrentLocale } from '~/locales/server'
 import type { NextPageProps } from '~/types/next'
 import { parsePositiveInteger } from '~/utils/parse-positive-integer'
+import { toLanguageUrls } from '~/utils/to-language-urls'
 import { toTagName } from '~/utils/to-tag-name'
 
 export const generateMetadata = async ({
@@ -35,13 +38,20 @@ export const generateMetadata = async ({
 
   const locale = await getCurrentLocale()
 
-  const [scopedT, resultBlogsDetailInfo] = await Promise.all([
-    getScopedI18n('blogsDetail'),
-    getBlogsDetailInfo({
-      lang: locale,
-      id: String(id),
-    }),
-  ])
+  const [scopedT, resultBlogsDetailInfo, resultOtherLocale] = await Promise.all(
+    [
+      getScopedI18n('blogsDetail'),
+      getBlogsDetailInfo({
+        lang: locale,
+        id: String(id),
+      }),
+      // もう一方の言語の版があるときだけ hreflang を出すので、あるかどうかを確かめる
+      getBlogsDetailInfo({
+        lang: getOtherLocale(locale),
+        id: String(id),
+      }),
+    ],
+  )
 
   // 記事が見つからなければ 404、取得に失敗したとき（Kuroco の障害など）は 500 にする
   if (!resultBlogsDetailInfo.success) {
@@ -58,12 +68,10 @@ export const generateMetadata = async ({
 
   const title = responseBlogsDetailInfo.subject
 
-  const description = responseBlogsDetailInfo.description
-
   return AppHead({
     title: `${title} - ${scopedT('title')}`,
     description:
-      description ??
+      responseBlogsDetailInfo.description ||
       scopedT('description', {
         title,
       }),
@@ -72,7 +80,11 @@ export const generateMetadata = async ({
       locale,
       id: String(id),
     }),
-    ogImage: responseBlogsDetailInfo.main_visual.url,
+    ...(resultOtherLocale.success && {
+      languages: toLanguageUrls(routes.blogsDetail, String(id)),
+    }),
+    ogType: 'article',
+    ogImage: responseBlogsDetailInfo.main_visual?.url,
   })
 }
 
@@ -285,7 +297,31 @@ const BlogsDetailPage = async ({ params }: NextPageProps) => {
       })
     : []
 
-  return <Index latestArticles={latestBlogs} articleInfo={articleInfo} />
+  return (
+    <>
+      <ArticleJsonLd
+        type='BlogPosting'
+        locale={locale}
+        url={routes.blogsDetail.url({
+          isFullPath: true,
+          locale,
+          id: String(id),
+        })}
+        title={responseBlogsDetailInfo.subject}
+        description={
+          responseBlogsDetailInfo.description ||
+          scopedT('description', {
+            title: responseBlogsDetailInfo.subject,
+          })
+        }
+        image={responseBlogsDetailInfo.main_visual?.url}
+        publishedAt={responseBlogsDetailInfo.ymd}
+        updatedAt={responseBlogsDetailInfo.update_ymdhi}
+      />
+
+      <Index latestArticles={latestBlogs} articleInfo={articleInfo} />
+    </>
+  )
 }
 
 export default BlogsDetailPage

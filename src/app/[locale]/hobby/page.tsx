@@ -14,6 +14,7 @@ import { API_ERROR_CODE } from '~/consts/api'
 import { getScopedI18n, getCurrentLocale } from '~/locales/server'
 import type { NextPageProps } from '~/types/next'
 import { parsePositiveInteger } from '~/utils/parse-positive-integer'
+import { toLanguageUrls } from '~/utils/to-language-urls'
 import { toTagName } from '~/utils/to-tag-name'
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -29,6 +30,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
       isFullPath: true,
       locale,
     }),
+    languages: toLanguageUrls(routes.hobby),
   })
 }
 

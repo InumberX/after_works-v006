@@ -11,14 +11,17 @@ import { getTagProgram } from '~/apis/fetch/tag-program'
 import { getWorksList } from '~/apis/fetch/works'
 import { getWorksDetailInfo } from '~/apis/fetch/works-detail'
 import { AppHead } from '~/components/common/AppHead'
+import { ArticleJsonLd } from '~/components/common/ArticleJsonLd'
 import type { BaseArticleInfo } from '~/components/ui/articles/BaseArticle'
 import type { LatestArticleCardProps } from '~/components/ui/cards/LatestArticleCard'
 import type { BaseTagProps } from '~/components/ui/tags/BaseTag'
 import { routes } from '~/config/routes'
 import { API_ERROR_CODE } from '~/consts/api'
+import { getOtherLocale } from '~/consts/locale'
 import { getScopedI18n, getCurrentLocale } from '~/locales/server'
 import type { NextPageProps } from '~/types/next'
 import { parsePositiveInteger } from '~/utils/parse-positive-integer'
+import { toLanguageUrls } from '~/utils/to-language-urls'
 import { toTagName } from '~/utils/to-tag-name'
 
 export const generateMetadata = async ({
@@ -34,13 +37,20 @@ export const generateMetadata = async ({
 
   const locale = await getCurrentLocale()
 
-  const [scopedT, resultWorksDetailInfo] = await Promise.all([
-    getScopedI18n('worksDetail'),
-    getWorksDetailInfo({
-      lang: locale,
-      id: String(id),
-    }),
-  ])
+  const [scopedT, resultWorksDetailInfo, resultOtherLocale] = await Promise.all(
+    [
+      getScopedI18n('worksDetail'),
+      getWorksDetailInfo({
+        lang: locale,
+        id: String(id),
+      }),
+      // もう一方の言語の版があるときだけ hreflang を出すので、あるかどうかを確かめる
+      getWorksDetailInfo({
+        lang: getOtherLocale(locale),
+        id: String(id),
+      }),
+    ],
+  )
 
   // 記事が見つからなければ 404、取得に失敗したとき（Kuroco の障害など）は 500 にする
   if (!resultWorksDetailInfo.success) {
@@ -57,12 +67,10 @@ export const generateMetadata = async ({
 
   const title = responseWorksDetailInfo.subject
 
-  const description = responseWorksDetailInfo.description
-
   return AppHead({
     title: `${title} - ${scopedT('title')}`,
     description:
-      description ??
+      responseWorksDetailInfo.description ||
       scopedT('description', {
         title,
       }),
@@ -71,7 +79,11 @@ export const generateMetadata = async ({
       locale,
       id: String(id),
     }),
-    ogImage: responseWorksDetailInfo.main_visual.url,
+    ...(resultOtherLocale.success && {
+      languages: toLanguageUrls(routes.worksDetail, String(id)),
+    }),
+    ogType: 'article',
+    ogImage: responseWorksDetailInfo.main_visual?.url,
   })
 }
 
@@ -276,7 +288,31 @@ const WorksDetailPage = async ({ params }: NextPageProps) => {
       })
     : []
 
-  return <Index latestArticles={latestWorks} articleInfo={articleInfo} />
+  return (
+    <>
+      <ArticleJsonLd
+        type='Article'
+        locale={locale}
+        url={routes.worksDetail.url({
+          isFullPath: true,
+          locale,
+          id: String(id),
+        })}
+        title={responseWorksDetailInfo.subject}
+        description={
+          responseWorksDetailInfo.description ||
+          scopedT('description', {
+            title: responseWorksDetailInfo.subject,
+          })
+        }
+        image={responseWorksDetailInfo.main_visual?.url}
+        publishedAt={responseWorksDetailInfo.ymd}
+        updatedAt={responseWorksDetailInfo.update_ymdhi}
+      />
+
+      <Index latestArticles={latestWorks} articleInfo={articleInfo} />
+    </>
+  )
 }
 
 export default WorksDetailPage
