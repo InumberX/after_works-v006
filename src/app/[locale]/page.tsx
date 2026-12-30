@@ -11,6 +11,7 @@ import type { WorkCardProps } from '~/components/ui/cards/WorkCard'
 import type { BaseTagProps } from '~/components/ui/tags/BaseTag'
 import { routes } from '~/config/routes'
 import { getCurrentLocale } from '~/locales/server'
+import { toLanguageUrls } from '~/utils/to-language-urls'
 import { toTagName } from '~/utils/to-tag-name'
 
 export const dynamic = 'force-dynamic'
@@ -23,6 +24,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
       isFullPath: true,
       locale,
     }),
+    languages: toLanguageUrls(routes.home),
   })
 }
 
