@@ -78,9 +78,7 @@ describe('GoogleAnalytics', () => {
     const configs = dataLayer
       .map((args) => Array.from(args))
       .filter(([command]) => command === 'config')
-    expect(configs).toEqual([
-      ['config', TEST_ID, { page_path: '/blogs?foo=1' }],
-    ])
+    expect(configs).toEqual([toPageview('/blogs?foo=1')])
   })
 
   test('StrictModeでeffectが2回走っても、最初のページを送信しない', async () => {
@@ -127,7 +125,14 @@ describe('GoogleAnalytics', () => {
     })
     await vi.waitFor(() => expect(gtag).toHaveBeenCalled())
 
-    expect(gtag.mock.calls).toEqual([toPageview('/blogs?page=2')])
+    // 送信済みのページを、次のページへ移るときの後始末でもう一度送らない
+    navigate('/works')
+    rerender(<GoogleAnalytics />)
+
+    expect(gtag.mock.calls).toEqual([
+      toPageview('/blogs?page=2'),
+      toPageview('/works'),
+    ])
   })
 
   test('タイトルを待つ間に次のページへ移ったら、前のページを先に送信する', async () => {

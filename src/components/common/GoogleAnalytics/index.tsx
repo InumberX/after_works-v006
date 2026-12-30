@@ -49,6 +49,7 @@ export const GoogleAnalytics = () => {
           gtag('js', new Date());
           gtag('config', '${GOOGLE_ANALYTICS_ID}', {
             page_path: window.location.pathname + window.location.search,
+            page_location: window.location.href,
           });
         `}
       </Script>
